@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>เอกสารรับเงิน-นำฝาก</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Sarabun','Segoe UI',sans-serif;background:#f0f4f8;min-height:100vh}
+.hd{background:linear-gradient(135deg,#1e3a5f,#2d6a9f);color:white;padding:14px 18px}
+.hd h1{font-size:17px;font-weight:700}
+.hd p{font-size:12px;opacity:.8;margin-top:2px}
+.tabs{display:flex;background:white;border-bottom:2px solid #e2e8f0;overflow-x:auto}
+.tab{flex:1;padding:10px 4px;text-align:center;cursor:pointer;font-size:12px;color:#64748b;font-weight:600;border:none;border-bottom:3px solid transparent;background:none;white-space:nowrap;min-width:60px;font-family:inherit}
+.tab.on{color:#1e3a5f;border-bottom-color:#1e3a5f}
+.pg{display:none;padding:14px;max-width:640px;margin:0 auto}
+.pg.on{display:block}
+.card{background:white;border-radius:12px;padding:16px;box-shadow:0 1px 4px rgba(0,0,0,.08);margin-bottom:12px}
+label{font-size:12px;color:#64748b;font-weight:700;display:block;margin-bottom:4px}
+.inp,.sel{width:100%;padding:9px 12px;border:2px solid #e2e8f0;border-radius:8px;font-size:14px;outline:none;font-family:inherit;background:white}
+.inp:focus,.sel:focus{border-color:#2d6a9f}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.col{display:flex;flex-direction:column;flex:1;min-width:120px;margin-bottom:8px}
+.btn{padding:9px 16px;border:none;border-radius:8px;font-size:14px;cursor:pointer;font-family:inherit;font-weight:600}
+.b-blue{background:#1e3a5f;color:white}
+.b-gray{background:#f1f5f9;color:#475569}
+.b-ghost{background:#f0fdf4;color:#15803d;border:1.5px dashed #86efac;width:100%;padding:9px;margin-top:6px}
+.b-full{width:100%;padding:12px;margin-top:10px}
+.badge{padding:3px 8px;border-radius:99px;font-size:11px;font-weight:700;white-space:nowrap}
+.rc{background:white;border-radius:12px;padding:16px;box-shadow:0 1px 4px rgba(0,0,0,.08);margin-bottom:12px}
+.sl{font-size:11px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.5px;margin:10px 0 5px}
+.ir{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;margin-bottom:4px;background:#f8fafc;flex-wrap:wrap}
+.dr{padding:8px 10px;border-radius:8px;margin-bottom:4px;background:#f0fdf4;border-left:3px solid #22c55e}
+.pi{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:white;border-radius:10px;margin-bottom:8px;border:1.5px solid #fed7aa;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.li{background:white;border-radius:10px;padding:12px 14px;margin-bottom:8px;box-shadow:0 1px 3px rgba(0,0,0,.06);display:flex;align-items:center;gap:10px;cursor:pointer}
+.si{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #f1f5f9}
+.aw{font-size:12px;color:#f59e0b;margin-top:8px;padding:6px 10px;background:#fffbeb;border-radius:6px}
+.aok{font-size:12px;color:#16a34a;margin-top:8px;padding:6px 10px;background:#f0fdf4;border-radius:6px}
+.empty{text-align:center;color:#94a3b8;padding:40px;background:white;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.entry{border-radius:8px;padding:10px;margin-bottom:8px;position:relative}
+.rm-btn{position:absolute;top:8px;right:8px;background:none;border:none;color:#f87171;cursor:pointer;font-size:20px;line-height:1}
+/* Modal */
+#modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;overflow-y:auto;padding:16px}
+#modal.on{display:flex;align-items:flex-start;justify-content:center}
+.mbox{background:white;border-radius:16px;padding:20px;width:100%;max-width:520px;margin:20px auto;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+/* Print */
+@media print{
+  .hd,.tabs,.card .btn,.btn,.rm-btn,#printBtnArea{display:none!important}
+  .pg{display:none!important}
+  #pg0{display:block!important;padding:0!important}
+  #searchBox{display:none!important}
+  #printArea{display:block!important}
+  #sResult{display:none!important}
+}
+#printArea{display:none}
+</style>
+</head>
+<body>
+
+<div class="hd">
+  <h1>🔍 เอกสารรับเงิน-นำฝาก</h1>
+  <p id="hdSub">โหลดข้อมูล...</p>
+</div>
+
+<div class="tabs">
+  <button class="tab on" onclick="goTab(0)">🔍 ค้นหา</button>
+  <button class="tab" onclick="goTab(1)" id="tabPend">⏳ รอนำฝาก</button>
+  <button class="tab" onclick="goTab(2)">➕ เพิ่ม</button>
+  <button class="tab" onclick="goTab(3)">📋 ทั้งหมด</button>
+  <button class="tab" onclick="goTab(4)">⚙️ ตั้งค่า</button>
+</div>
+
+<!-- SEARCH -->
+<div class="pg on" id="pg0">
+  <div class="card" id="searchBox">
+    <div style="font-size:14px;font-weight:700;color:#1e3a5f;margin-bottom:12px">🔍 ค้นหาเอกสาร</div>
+    <div class="row">
+      <div class="col"><label>วันที่เริ่มต้น</label><input type="date" class="inp" id="sDateFrom"></div>
+      <div class="col"><label>วันที่สิ้นสุด</label><input type="date" class="inp" id="sDateTo"></div>
+    </div>
+    <div class="row">
+      <div class="col"><label>แหล่งรายได้</label>
+        <select class="sel" id="sSrc">
+          <option value="">-- ทั้งหมด --</option>
+        </select>
+      </div>
+      <div class="col"><label>เดือน (ถ้าไม่ระบุวันที่)</label>
+        <select class="sel" id="sMonth">
+          <option value="">-- ทุกเดือน --</option>
+          <option value="01">มกราคม</option><option value="02">กุมภาพันธ์</option>
+          <option value="03">มีนาคม</option><option value="04">เมษายน</option>
+          <option value="05">พฤษภาคม</option><option value="06">มิถุนายน</option>
+          <option value="07">กรกฎาคม</option><option value="08">สิงหาคม</option>
+          <option value="09">กันยายน</option><option value="10">ตุลาคม</option>
+          <option value="11">พฤศจิกายน</option><option value="12">ธันวาคม</option>
+        </select>
+      </div>
+    </div>
+    <div class="col" style="margin-bottom:10px">
+      <label>ค้นหาข้อความ (ชื่อ/อ้างอิง/หมายเหตุ)</label>
+      <input type="text" class="inp" id="sText" placeholder="เช่น Cosmo, RC-001..." onkeydown="if(event.key==='Enter')doSearch()">
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="btn b-blue" style="flex:1" onclick="doSearch()">🔍 ค้นหา</button>
+      <button class="btn b-gray" onclick="clearSearch()">ล้าง</button>
+    </div>
+  </div>
+  <div id="printBtnArea" style="display:none;margin-bottom:10px">
+    <button class="btn b-blue" onclick="doPrint()">🖨️ พิมพ์ Report</button>
+  </div>
+  <div id="sResult"></div>
+  <div id="printArea"></div>
+</div>
+
+<!-- PENDING -->
+<div class="pg" id="pg1">
+  <div id="pendingContent"></div>
+</div>
+
+<!-- ADD -->
+<div class="pg" id="pg2">
+  <div class="card">
+    <div style="font-size:15px;font-weight:700;color:#1e3a5f;margin-bottom:14px">📥 ข้อมูลรับเงิน</div>
+    <div class="row">
+      <div class="col"><label>วันที่รับเงิน *</label><input type="date" class="inp" id="fDate"></div>
+      <div class="col"><label>เลขอ้างอิง</label><input type="text" class="inp" id="fRef" placeholder="(ถ้ามี)"></div>
+    </div>
+    <div class="row">
+      <div class="col"><label>แหล่งรายได้</label><select class="sel" id="fSrc"></select></div>
+      <div class="col"><label>หมายเหตุ</label><input type="text" class="inp" id="fNote" placeholder="(ถ้ามี)"></div>
+    </div>
+    <div class="sl" style="margin-top:8px">รายการรับเงิน</div>
+    <div id="recItems"></div>
+    <button class="btn b-ghost" style="border-color:#bfdbfe;color:#1d4ed8;background:#eff6ff" onclick="addRec()">+ เพิ่มรายการรับเงิน</button>
+    <div style="background:#f0fdf4;border-radius:10px;padding:12px;margin-top:14px;border:1px dashed #86efac">
+      <div style="font-size:13px;font-weight:700;color:#15803d;margin-bottom:8px">🏦 รายการนำฝาก <span style="font-weight:400;font-size:11px">(ใส่ทีหลังได้)</span></div>
+      <div id="depItems"></div>
+      <button class="btn b-ghost" onclick="addDep()">+ เพิ่มรายการนำฝาก</button>
+    </div>
+    <button class="btn b-blue b-full" onclick="saveDoc()">💾 บันทึกเอกสาร</button>
+  </div>
+</div>
+
+<!-- LIST -->
+<div class="pg" id="pg3"><div id="listContent"></div></div>
+
+<!-- SETTINGS -->
+<div class="pg" id="pg4">
+  <div class="card">
+    <div style="font-size:14px;font-weight:700;color:#1e3a5f;margin-bottom:10px">🏢 แหล่งรายได้</div>
+    <div id="srcList"></div>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <input class="inp" id="newSrc" placeholder="เพิ่มใหม่..." style="flex:1" onkeydown="if(event.key==='Enter')addSetting('src')">
+      <button class="btn b-blue" onclick="addSetting('src')">เพิ่ม</button>
+    </div>
+  </div>
+  <div class="card">
+    <div style="font-size:14px;font-weight:700;color:#1e3a5f;margin-bottom:10px">🏦 ธนาคาร</div>
+    <div id="bankList"></div>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <input class="inp" id="newBank" placeholder="เพิ่มใหม่..." style="flex:1" onkeydown="if(event.key==='Enter')addSetting('bank')">
+      <button class="btn b-blue" onclick="addSetting('bank')">เพิ่ม</button>
+    </div>
+  </div>
+  <div class="card">
+    <div style="font-size:14px;font-weight:700;color:#1e3a5f;margin-bottom:10px">💳 ประเภทรับ/ฝาก</div>
+    <div id="typeList"></div>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <input class="inp" id="newType" placeholder="เพิ่มใหม่..." style="flex:1" onkeydown="if(event.key==='Enter')addSetting('type')">
+      <button class="btn b-blue" onclick="addSetting('type')">เพิ่ม</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div id="modal">
+  <div class="mbox">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <span style="font-size:16px;font-weight:700;color:#1e3a5f">🏦 เพิ่มรายการนำฝาก</span>
+      <button onclick="closeModal()" style="background:none;border:none;font-size:28px;cursor:pointer;color:#94a3b8;line-height:1">×</button>
+    </div>
+    <div id="mInfo" style="background:#f8fafc;border-radius:8px;padding:10px;margin-bottom:14px;font-size:13px;color:#475569;line-height:1.8"></div>
+    <div id="mItems"></div>
+    <button class="btn b-ghost" onclick="addModalRow()">+ เพิ่มรายการนำฝาก</button>
+    <button class="btn b-blue b-full" onclick="saveModal()">💾 บันทึกนำฝาก</button>
+  </div>
+</div>
+
+<script>
+// ===== DATA STORE (IndexedDB - ทำงานได้กับ file://) =====
+const DB_NAME = 'docSearchDB', DB_VER = 1, STORE = 'data';
+let db = null;
+
+function openDB() {
+  return new Promise((res, rej) => {
+    if (db) return res(db);
+    const req = indexedDB.open(DB_NAME, DB_VER);
+    req.onupgradeneeded = e => e.target.result.createObjectStore(STORE);
+    req.onsuccess = e => { db = e.target.result; res(db); };
+    req.onerror = () => rej(req.error);
+  });
+}
+
+async function dbGet(key) {
+  const d = await openDB();
+  return new Promise((res, rej) => {
+    const tx = d.transaction(STORE, 'readonly');
+    const req = tx.objectStore(STORE).get(key);
+    req.onsuccess = () => res(req.result);
+    req.onerror = () => rej(req.error);
+  });
+}
+
+async function dbSet(key, val) {
+  const d = await openDB();
+  return new Promise((res, rej) => {
+    const tx = d.transaction(STORE, 'readwrite');
+    tx.objectStore(STORE).put(val, key);
+    tx.oncomplete = () => res();
+    tx.onerror = () => rej(tx.error);
+  });
+}
+
+// ===== APP STATE =====
+let state = {
+  docs: [],
+  srcs: ['Cosmo Bazaar','ตลาดรวมใจ','Outlet'],
+  banks: ['KBank-552','KBank-338','SCB-394'],
+  types: ['เงินสด','QR Code','บัตรเครดิต','โอนเงิน'],
+};
+
+async function loadState() {
+  try {
+    const saved = await dbGet('appState');
+    if (saved) state = { ...state, ...saved };
+  } catch(e) { console.warn('DB load failed, using defaults'); }
+  document.getElementById('hdSub').textContent = 'ค้นหาวันรับเงิน เห็นนำฝากทันที · ข้อมูลบันทึกอัตโนมัติ';
+  updatePendingTab();
+  populateSrcFilter();
+  initForm();
+}
+
+async function saveState() {
+  try { await dbSet('appState', state); } catch(e) { console.error('Save failed', e); }
+}
+
+// ===== UTILS =====
+const fmt = n => Number(n||0).toLocaleString('th-TH',{minimumFractionDigits:2});
+
+function fmtDate(d) {
+  if(!d) return '-';
+  const dt = new Date(d+'T00:00:00');
+  const months = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+  return `${String(dt.getDate()).padStart(2,'0')} ${months[dt.getMonth()]} ${dt.getFullYear()+543}`;
+}
+
+function fmtDateFull(d) {
+  if(!d) return '-';
+  const dt = new Date(d+'T00:00:00');
+  const days=['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัส','ศุกร์','เสาร์'];
+  const months=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+  return `วัน${days[dt.getDay()]}ที่ ${dt.getDate()} ${months[dt.getMonth()]} ${dt.getFullYear()+543}`;
+}
+
+function typeBadge(t) {
+  const m = {เงินสด:'#fef9c3;#854d0e','QR Code':'#dbeafe;#1d4ed8',บัตรเครดิต:'#f3e8ff;#7e22ce',โอนเงิน:'#dcfce7;#166534'};
+  const c = (m[t]||'#f1f5f9;#475569').split(';');
+  return `<span class="badge" style="background:${c[0]};color:${c[1]}">${t}</span>`;
+}
+
+function typeOpts(sel='') { return state.types.map(t=>`<option${t===sel?' selected':''}>${t}</option>`).join(''); }
+function bankOpts(sel='') { return '<option value="">-- ไม่ระบุ --</option>'+state.banks.map(b=>`<option${b===sel?' selected':''}>${b}</option>`).join(''); }
+
+// ===== PENDING LOGIC: ค้างถ้าฝากไม่ครบยอดรับ =====
+function isPending(doc) {
+  const totalR = doc.recItems.reduce((s,i)=>s+Number(i.amt||0),0);
+  const totalD = doc.depItems.reduce((s,i)=>s+Number(i.amt||0),0);
+  return totalR > totalD; // ค้างถ้านำฝากน้อยกว่ายอดรับ
+}
+
+function getPending() { return state.docs.filter(d => isPending(d)); }
+
+function updatePendingTab() {
+  const n = getPending().length;
+  document.getElementById('tabPend').textContent = n ? `⏳ รอนำฝาก (${n})` : '⏳ รอนำฝาก';
+}
+
+// ===== TABS =====
+let curTab = 0;
+function goTab(i) {
+  document.querySelectorAll('.pg').forEach((p,j)=>p.classList.toggle('on',j===i));
+  document.querySelectorAll('.tab').forEach((t,j)=>t.classList.toggle('on',j===i));
+  curTab = i;
+  if(i===1) renderPending();
+  if(i===2) initForm();
+  if(i===3) renderList();
+  if(i===4) renderSettings();
+}
+
+// ===== PENDING TAB =====
+function renderPending() {
+  const docs = getPending();
+  const el = document.getElementById('pendingContent');
+  if(!docs.length) {
+    el.innerHTML = '<div class="empty">✅ ไม่มีรายการค้างนำฝากครับ</div>';
+    return;
+  }
+  let h = `<div style="font-size:13px;color:#c2410c;font-weight:700;margin-bottom:10px">⚠️ มี ${docs.length} รายการที่ยังนำฝากไม่ครบ</div>`;
+  docs.forEach(doc => {
+    const totalR = doc.recItems.reduce((s,i)=>s+Number(i.amt||0),0);
+    const totalD = doc.depItems.reduce((s,i)=>s+Number(i.amt||0),0);
+    const diff = totalR - totalD;
+    h += `<div class="pi">
+      <div style="flex:1">
+        <div style="font-size:14px;font-weight:700;color:#c2410c">📄 ${fmtDate(doc.date)}</div>
+        <div style="font-size:12px;color:#94a3b8;margin-top:2px">${doc.src}${doc.ref?' · '+doc.ref:''}</div>
+        <div style="margin-top:6px;display:flex;gap:10px;flex-wrap:wrap">
+          <span style="font-size:12px;color:#475569">รับ: <b>฿${fmt(totalR)}</b></span>
+          <span style="font-size:12px;color:#16a34a">ฝากแล้ว: <b>฿${fmt(totalD)}</b></span>
+          <span style="font-size:12px;color:#c2410c;font-weight:700">คงค้าง: ฿${fmt(diff)}</span>
+        </div>
+      </div>
+      <button class="btn b-blue" onclick="openModal(${doc.id})" style="padding:8px 14px;font-size:13px;white-space:nowrap;margin-left:8px">+ เพิ่มนำฝาก</button>
+    </div>`;
+  });
+  el.innerHTML = h;
+}
+
+// ===== SEARCH =====
+function doSearch() {
+  const dateFrom = document.getElementById('sDateFrom').value;
+  const dateTo   = document.getElementById('sDateTo').value;
+  const month    = document.getElementById('sMonth').value;
+  const srcFilter= document.getElementById('sSrc').value;
+  const text     = document.getElementById('sText').value.trim().toLowerCase();
+  const el       = document.getElementById('sResult');
+  const pb       = document.getElementById('printBtnArea');
+
+  let docs = [...state.docs];
+
+  // Filter by date range
+  if(dateFrom) docs = docs.filter(d=>d.date>=dateFrom);
+  if(dateTo)   docs = docs.filter(d=>d.date<=dateTo);
+
+  // Filter by month (ถ้าไม่ได้กรอกช่วงวันที่)
+  if(month && !dateFrom && !dateTo) {
+    docs = docs.filter(d=>d.date && d.date.slice(5,7)===month);
+  }
+
+  // Filter by source
+  if(srcFilter) docs = docs.filter(d=>d.src===srcFilter);
+
+  // Filter by text (ชื่อ/อ้างอิง/หมายเหตุ)
+  if(text) {
+    docs = docs.filter(d=>
+      (d.src||'').toLowerCase().includes(text) ||
+      (d.ref||'').toLowerCase().includes(text) ||
+      (d.note||'').toLowerCase().includes(text) ||
+      d.recItems.some(r=>(r.ref||'').toLowerCase().includes(text)) ||
+      d.depItems.some(r=>(r.bank||'').toLowerCase().includes(text))
+    );
+  }
+
+  // Sort by date
+  docs.sort((a,b)=>a.date>b.date?1:-1);
+
+  if(!docs.length) {
+    el.innerHTML=`<div class="empty">ไม่พบเอกสารที่ตรงกับเงื่อนไขครับ</div>`;
+    pb.style.display='none'; return;
+  }
+
+  // Summary bar
+  const totalR = docs.reduce((s,d)=>s+d.recItems.reduce((ss,i)=>ss+Number(i.amt||0),0),0);
+  const totalD = docs.reduce((s,d)=>s+d.depItems.reduce((ss,i)=>ss+Number(i.amt||0),0),0);
+  const pendCount = docs.filter(d=>isPending(d)).length;
+
+  el.innerHTML = `
+    <div style="background:white;border-radius:12px;padding:14px;box-shadow:0 1px 4px rgba(0,0,0,.08);margin-bottom:12px">
+      <div style="font-size:13px;color:#64748b;margin-bottom:8px">พบ <b>${docs.length}</b> รายการ</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <div style="flex:1;min-width:100px;background:#f0f4f8;border-radius:8px;padding:8px 12px">
+          <div style="font-size:11px;color:#64748b">ยอดรับรวม</div>
+          <div style="font-size:16px;font-weight:700;color:#1e3a5f">฿${fmt(totalR)}</div>
+        </div>
+        <div style="flex:1;min-width:100px;background:#f0fdf4;border-radius:8px;padding:8px 12px">
+          <div style="font-size:11px;color:#64748b">ยอดฝากรวม</div>
+          <div style="font-size:16px;font-weight:700;color:#16a34a">฿${fmt(totalD)}</div>
+        </div>
+        <div style="flex:1;min-width:100px;background:${pendCount>0?'#fff7ed':'#f0fdf4'};border-radius:8px;padding:8px 12px">
+          <div style="font-size:11px;color:#64748b">รอนำฝาก</div>
+          <div style="font-size:16px;font-weight:700;color:${pendCount>0?'#c2410c':'#16a34a'}">${pendCount} รายการ</div>
+        </div>
+      </div>
+    </div>
+    ${docs.map(doc=>buildCard(doc)).join('')}`;
+  pb.style.display='';
+  pb.dataset.docs = JSON.stringify(docs.map(d=>d.id));
+}
+
+function buildCard(doc) {
+  const totalR = doc.recItems.reduce((s,i)=>s+Number(i.amt||0),0);
+  const totalD = doc.depItems.reduce((s,i)=>s+Number(i.amt||0),0);
+  const diff = totalR - totalD;
+  const depByDate = {};
+  doc.depItems.forEach(d=>{(depByDate[d.date]=depByDate[d.date]||[]).push(d);});
+
+  const recH = doc.recItems.map(r=>`
+    <div class="ir">
+      ${typeBadge(r.type)}
+      ${r.ref?`<span style="font-size:12px;color:#94a3b8">${r.ref}</span>`:''}
+      <span style="font-size:14px;font-weight:700;margin-left:auto">฿${fmt(r.amt)}</span>
+    </div>`).join('');
+
+  const depH = Object.keys(depByDate).length===0
+    ? '<div style="font-size:13px;color:#f59e0b;padding:6px 0">⏳ ยังไม่มีรายการนำฝาก</div>'
+    : Object.keys(depByDate).sort().map(dd=>{
+        const dt = depByDate[dd].reduce((s,i)=>s+Number(i.amt||0),0);
+        return `<div class="dr">
+          <div style="font-size:13px;font-weight:700;color:#15803d">📅 นำฝาก ${fmtDate(dd)}</div>
+          <div style="font-size:12px;color:#64748b;margin-top:2px">${depByDate[dd].map(d=>`${d.type}${d.bank?' → '+d.bank:''}`).join(' · ')}</div>
+          <div style="font-size:13px;font-weight:700;color:#15803d;margin-top:4px">฿${fmt(dt)}</div>
+        </div>`;
+      }).join('');
+
+  const stH = diff <= 0
+    ? `<div class="aok">✅ ยอดรับ = ยอดนำฝาก ครบถ้วน</div>`
+    : `<div class="aw">⚠️ คงค้างนำฝากอีก ฿${fmt(diff)} (ฝากแล้ว ฿${fmt(totalD)} จากทั้งหมด ฿${fmt(totalR)})</div>`;
+
+  return `<div class="rc">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid #f1f5f9">
+      <div>
+        <div style="font-size:16px;font-weight:700;color:#1e3a5f">📄 ${fmtDate(doc.date)}</div>
+        <div style="font-size:12px;color:#94a3b8;margin-top:2px">${doc.src}${doc.ref?' · '+doc.ref:''}${doc.note?' · '+doc.note:''}</div>
+      </div>
+      <div style="font-size:16px;font-weight:700;color:#16a34a">฿${fmt(totalR)}</div>
+    </div>
+    <div class="sl">รายการรับเงิน</div>${recH}
+    <div class="sl" style="margin-top:10px">รายการนำฝาก</div>${depH}
+    ${stH}
+    <button class="btn b-ghost" style="margin-top:10px" onclick="openModal(${doc.id})">+ เพิ่มนำฝากให้ชุดนี้</button>
+  </div>`;
+}
+
+function clearSearch() {
+  document.getElementById('sDateFrom').value='';
+  document.getElementById('sDateTo').value='';
+  document.getElementById('sMonth').value='';
+  document.getElementById('sSrc').value='';
+  document.getElementById('sText').value='';
+  document.getElementById('sResult').innerHTML='';
+  document.getElementById('printBtnArea').style.display='none';
+}
+
+// ===== ADD FORM =====
+let rC=0,dC=0;
+function initForm() {
+  rC=0;dC=0;
+  document.getElementById('fDate').value=new Date().toISOString().slice(0,10);
+  document.getElementById('fRef').value='';
+  document.getElementById('fNote').value='';
+  document.getElementById('recItems').innerHTML='';
+  document.getElementById('depItems').innerHTML='';
+  document.getElementById('fSrc').innerHTML=state.srcs.map(s=>`<option>${s}</option>`).join('');
+  addRec();
+}
+
+function addRec() {
+  const id=++rC;
+  const d=document.createElement('div');
+  d.id='ri'+id; d.className='entry';
+  d.style.background='#f8fafc';
+  d.innerHTML=`
+    <button class="rm-btn" onclick="document.getElementById('ri${id}').remove()">×</button>
+    <div class="row">
+      <div class="col"><label>ประเภท</label><select class="sel" id="rt${id}">${typeOpts()}</select></div>
+      <div class="col"><label>ยอดเงิน (บาท)</label><input type="number" class="inp" id="ra${id}" placeholder="0.00"></div>
+    </div>
+    <div class="col" style="margin-bottom:0"><label>เลขอ้างอิง</label><input type="text" class="inp" id="rr${id}" placeholder="(ถ้ามี)"></div>`;
+  document.getElementById('recItems').appendChild(d);
+}
+
+function addDep() {
+  const id=++dC;
+  const tom=new Date(); tom.setDate(tom.getDate()+1);
+  const d=document.createElement('div');
+  d.id='di'+id; d.className='entry';
+  d.style.background='white'; d.style.border='1px solid #bbf7d0';
+  d.innerHTML=`
+    <button class="rm-btn" onclick="document.getElementById('di${id}').remove()">×</button>
+    <div class="row">
+      <div class="col"><label>วันที่นำฝาก</label><input type="date" class="inp" id="dd${id}" value="${tom.toISOString().slice(0,10)}"></div>
+      <div class="col"><label>ประเภท</label><select class="sel" id="dt${id}">${typeOpts()}</select></div>
+    </div>
+    <div class="row">
+      <div class="col"><label>ธนาคาร</label><select class="sel" id="db${id}">${bankOpts()}</select></div>
+      <div class="col"><label>ยอดเงิน (บาท)</label><input type="number" class="inp" id="da${id}" placeholder="0.00"></div>
+    </div>`;
+  document.getElementById('depItems').appendChild(d);
+}
+
+async function saveDoc() {
+  const date=document.getElementById('fDate').value;
+  if(!date){alert('กรุณาระบุวันที่รับเงิน');return;}
+  const recItems=[];
+  for(let i=1;i<=rC;i++){
+    if(!document.getElementById('ri'+i)) continue;
+    const amt=document.getElementById('ra'+i)?.value; if(!amt) continue;
+    recItems.push({type:document.getElementById('rt'+i)?.value||'',amt,ref:document.getElementById('rr'+i)?.value||''});
+  }
+  if(!recItems.length){alert('กรุณาเพิ่มรายการรับเงินอย่างน้อย 1 รายการ');return;}
+  const depItems=[];
+  for(let i=1;i<=dC;i++){
+    if(!document.getElementById('di'+i)) continue;
+    const amt=document.getElementById('da'+i)?.value; if(!amt) continue;
+    depItems.push({date:document.getElementById('dd'+i)?.value||'',type:document.getElementById('dt'+i)?.value||'',bank:document.getElementById('db'+i)?.value||'',amt});
+  }
+  state.docs.unshift({id:Date.now(),date,ref:document.getElementById('fRef').value,src:document.getElementById('fSrc').value,note:document.getElementById('fNote').value,recItems,depItems});
+  await saveState();
+  updatePendingTab();
+  alert('✅ บันทึกเรียบร้อยครับ');
+  goTab(0);
+  document.getElementById('sDate').value=date;
+  doSearch();
+}
+
+// ===== LIST =====
+function renderList() {
+  const el=document.getElementById('listContent');
+  if(!state.docs.length){el.innerHTML='<div class="empty">ยังไม่มีเอกสารครับ</div>';return;}
+  el.innerHTML=state.docs.map(doc=>{
+    const total=doc.recItems.reduce((s,i)=>s+Number(i.amt||0),0);
+    const pend=isPending(doc);
+    return `<div class="li" onclick="goSearch2('${doc.date}')">
+      <div style="flex:1">
+        <div style="display:flex;align-items:center;gap:6px">
+          <span style="font-size:14px;font-weight:700;color:#1e3a5f">📄 ${fmtDate(doc.date)}</span>
+          ${pend?'<span class="badge" style="background:#fee2e2;color:#dc2626">รอนำฝาก</span>':''}
+        </div>
+        <div style="font-size:12px;color:#94a3b8">${doc.src}${doc.ref?' · '+doc.ref:''}</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:14px;font-weight:700;color:#16a34a">฿${fmt(total)}</div>
+        <button onclick="event.stopPropagation();delDoc(${doc.id})" style="background:none;border:none;color:#fca5a5;cursor:pointer;font-size:14px;margin-top:4px">🗑</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function goSearch2(date){
+  goTab(0);
+  document.getElementById('sDateFrom').value=date;
+  document.getElementById('sDateTo').value=date;
+  document.getElementById('sMonth').value='';
+  document.getElementById('sSrc').value='';
+  document.getElementById('sText').value='';
+  doSearch();
+}
+async function delDoc(id){
+  if(!confirm('ลบเอกสารนี้?'))return;
+  state.docs=state.docs.filter(d=>d.id!==id);
+  await saveState();
+  updatePendingTab();
+  renderList();
+}
+
+// ===== SETTINGS =====
+function renderSettings() {
+  const rl=(items,elId,key)=>{
+    document.getElementById(elId).innerHTML=items.length
+      ?items.map((s,i)=>`<div class="si"><span style="font-size:14px">${s}</span><button onclick="delSetting('${key}',${i})" style="background:none;border:none;color:#fca5a5;cursor:pointer;font-size:16px">🗑</button></div>`).join('')
+      :'<div style="font-size:13px;color:#94a3b8;padding:6px 0">ยังไม่มีรายการ</div>';
+  };
+  rl(state.srcs,'srcList','src');
+  rl(state.banks,'bankList','bank');
+  rl(state.types,'typeList','type');
+}
+
+async function addSetting(key){
+  const elMap={src:'newSrc',bank:'newBank',type:'newType'};
+  const v=document.getElementById(elMap[key]).value.trim();
+  if(!v)return;
+  state[key+'s'].push(v);
+  document.getElementById(elMap[key]).value='';
+  await saveState();
+  renderSettings();
+}
+
+async function delSetting(key,i){
+  state[key+'s'].splice(i,1);
+  await saveState();
+  renderSettings();
+}
+
+// ===== MODAL =====
+let curDocId=null, mC=0;
+
+function openModal(id) {
+  curDocId=id; mC=0;
+  const doc=state.docs.find(d=>d.id===id);
+  if(!doc){alert('ไม่พบเอกสาร');return;}
+  const totalR=doc.recItems.reduce((s,i)=>s+Number(i.amt||0),0);
+  const totalD=doc.depItems.reduce((s,i)=>s+Number(i.amt||0),0);
+  document.getElementById('mInfo').innerHTML=
+    `<b>รับเงิน ${fmtDate(doc.date)}</b> · ${doc.src}<br>
+     ยอดรับทั้งหมด: <b>฿${fmt(totalR)}</b><br>
+     นำฝากแล้ว: <b style="color:#16a34a">฿${fmt(totalD)}</b><br>
+     <span style="color:#c2410c;font-weight:700">คงค้างอีก: ฿${fmt(totalR-totalD)}</span>`;
+  document.getElementById('mItems').innerHTML='';
+  document.getElementById('modal').classList.add('on');
+  document.body.style.overflow='hidden';
+  addModalRow();
+}
+
+function closeModal(){
+  document.getElementById('modal').classList.remove('on');
+  document.body.style.overflow='';
+}
+
+function addModalRow(){
+  const id=++mC;
+  const tom=new Date(); tom.setDate(tom.getDate()+1);
+  const d=document.createElement('div');
+  d.id='md'+id; d.className='entry';
+  d.style.background='#f0fdf4'; d.style.border='1px solid #bbf7d0';
+  d.innerHTML=`
+    <button onclick="document.getElementById('md${id}').remove()" class="rm-btn">×</button>
+    <div class="row">
+      <div class="col"><label>วันที่นำฝาก</label><input type="date" class="inp" id="mdd${id}" value="${tom.toISOString().slice(0,10)}"></div>
+      <div class="col"><label>ประเภท</label><select class="sel" id="mdt${id}">${typeOpts()}</select></div>
+    </div>
+    <div class="row">
+      <div class="col"><label>ธนาคาร</label><select class="sel" id="mdb${id}">${bankOpts()}</select></div>
+      <div class="col"><label>ยอดเงิน (บาท)</label><input type="number" class="inp" id="mda${id}" placeholder="0.00"></div>
+    </div>`;
+  document.getElementById('mItems').appendChild(d);
+}
+
+async function saveModal(){
+  const items=[];
+  for(let i=1;i<=mC;i++){
+    if(!document.getElementById('md'+i)) continue;
+    const amt=document.getElementById('mda'+i)?.value; if(!amt) continue;
+    items.push({date:document.getElementById('mdd'+i)?.value||'',type:document.getElementById('mdt'+i)?.value||'',bank:document.getElementById('mdb'+i)?.value||'',amt});
+  }
+  if(!items.length){alert('กรุณาใส่ยอดนำฝากอย่างน้อย 1 รายการ');return;}
+  const idx=state.docs.findIndex(d=>d.id===curDocId);
+  if(idx<0)return;
+  state.docs[idx].depItems.push(...items);
+  await saveState();
+  closeModal();
+  updatePendingTab();
+  if(curTab===0) doSearch();
+  if(curTab===1) renderPending();
+  if(curTab===3) renderList();
+  alert('✅ บันทึกนำฝากแล้วครับ');
+}
+
+// ===== PRINT =====
+function doPrint(){
+  const pb = document.getElementById('printBtnArea');
+  const docIds = pb.dataset.docs ? JSON.parse(pb.dataset.docs) : [];
+  const docs = docIds.length ? state.docs.filter(d=>docIds.includes(d.id)) : [];
+  const date = document.getElementById('sDateFrom').value || '?';
+  if(!docs.length)return;
+  let grandR=0,grandD=0,body='';
+  docs.forEach((doc,idx)=>{
+    const totalR=doc.recItems.reduce((s,i)=>s+Number(i.amt||0),0);
+    const totalD=doc.depItems.reduce((s,i)=>s+Number(i.amt||0),0);
+    grandR+=totalR;grandD+=totalD;
+    const diff=totalR-totalD;
+    const depByDate={};
+    doc.depItems.forEach(d=>{(depByDate[d.date]=depByDate[d.date]||[]).push(d);});
+    const recRows=doc.recItems.map(r=>`<tr><td>${r.type}</td><td>${r.ref||'-'}</td><td style="text-align:right;font-weight:700">฿${fmt(r.amt)}</td></tr>`).join('');
+    const depBlks=Object.keys(depByDate).sort().map(dd=>{
+      const dt=depByDate[dd].reduce((s,i)=>s+Number(i.amt||0),0);
+      return `<div style="background:#f0fdf4;border-left:3px solid #22c55e;border-radius:6px;padding:8px 12px;margin-bottom:6px">
+        <div style="font-weight:700;color:#15803d;font-size:13px">📅 นำฝาก ${fmtDateFull(dd)}</div>
+        <div style="font-size:12px;color:#64748b;margin-top:2px">${depByDate[dd].map(d=>`${d.type}${d.bank?' → '+d.bank:''} ฿${fmt(d.amt)}`).join(' | ')}</div>
+        <div style="font-weight:700;color:#15803d;margin-top:4px">รวม ฿${fmt(dt)}</div>
+      </div>`;
+    }).join('')||'<div style="color:#f59e0b">⏳ ยังไม่มีรายการนำฝาก</div>';
+    body+=`<div style="margin-bottom:20px;page-break-inside:avoid">
+      <div style="font-size:14px;font-weight:700;color:#1e3a5f;padding:6px 10px;background:#f0f4f8;border-radius:6px;border-left:4px solid #1e3a5f;margin-bottom:8px">
+        ชุดที่ ${idx+1} — ${doc.src}${doc.ref?' ('+doc.ref+')':''} &nbsp;
+        <span style="color:${diff<=0?'#16a34a':'#f59e0b'}">${diff<=0?'✅ ครบถ้วน':'⚠️ คงค้าง ฿'+fmt(diff)}</span>
+      </div>
+      <table style="width:100%;border-collapse:collapse;font-size:13px;margin-bottom:10px">
+        <thead><tr style="background:#1e3a5f"><th style="color:white;padding:7px 10px;text-align:left">ประเภท</th><th style="color:white;padding:7px 10px;text-align:left">อ้างอิง</th><th style="color:white;padding:7px 10px;text-align:right">ยอดเงิน</th></tr></thead>
+        <tbody>${recRows}</tbody>
+        <tfoot><tr style="background:#f0f4f8"><td colspan="2" style="padding:6px 10px;font-weight:700">รวมรับเงิน</td><td style="padding:6px 10px;text-align:right;font-weight:700;color:#1e3a5f">฿${fmt(totalR)}</td></tr></tfoot>
+      </table>
+      <div style="font-size:12px;font-weight:700;color:#15803d;margin-bottom:6px">รายการนำฝาก</div>${depBlks}
+      ${doc.note?`<div style="font-size:12px;color:#64748b;margin-top:6px">หมายเหตุ: ${doc.note}</div>`:''}
+    </div>`;
+  });
+  const diff=grandR-grandD;
+  const now=new Date().toLocaleDateString('th-TH',{day:'2-digit',month:'long',year:'numeric'});
+  const html=`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>รายงาน ${fmtDate(date)}</title>
+  <style>body{font-family:'Sarabun','Segoe UI',sans-serif;padding:20px;max-width:700px;margin:0 auto}@media print{body{padding:10px}}</style>
+  </head><body>
+  <div style="text-align:center;margin-bottom:18px;border-bottom:2px solid #1e3a5f;padding-bottom:12px">
+    <div style="font-size:20px;font-weight:700;color:#1e3a5f">รายงานเอกสารรับเงิน-นำฝาก</div>
+    <div style="font-size:13px;color:#64748b;margin-top:4px">${fmtDateFull(date)} · ${docs.length} ชุดเอกสาร</div>
+  </div>
+  ${body}
+  <div style="border-top:1px solid #e2e8f0;padding-top:10px;margin-top:20px">
+    <div style="display:flex;gap:12px;flex-wrap:wrap">
+      <div style="border:1px solid #e2e8f0;border-radius:8px;padding:10px 14px;flex:1;min-width:140px"><div style="font-size:11px;color:#64748b">ยอดรับเงินรวม</div><div style="font-size:18px;font-weight:700">฿${fmt(grandR)}</div></div>
+      <div style="border:1px solid #e2e8f0;border-radius:8px;padding:10px 14px;flex:1;min-width:140px"><div style="font-size:11px;color:#64748b">ยอดนำฝากรวม</div><div style="font-size:18px;font-weight:700;color:#16a34a">฿${fmt(grandD)}</div></div>
+      <div style="border:1px solid #e2e8f0;border-radius:8px;padding:10px 14px;flex:1;min-width:140px"><div style="font-size:11px;color:#64748b">คงค้างนำฝาก</div><div style="font-size:18px;font-weight:700;color:${diff>0?'#f59e0b':'#16a34a'}">฿${fmt(Math.abs(diff))}</div></div>
+    </div>
+    <div style="font-size:11px;color:#94a3b8;margin-top:10px">พิมพ์วันที่ ${now}</div>
+  </div>
+  <script>window.onload=()=>window.print();<\/script></body></html>`;
+  const w=window.open('','_blank'); w.document.write(html); w.document.close();
+}
+
+// ===== CLOSE MODAL CLICK OUTSIDE =====
+document.getElementById('modal').addEventListener('click', function(e){
+  if(e.target===this) closeModal();
+});
+
+// ===== POPULATE FILTER =====
+function populateSrcFilter() {
+  const sel = document.getElementById('sSrc');
+  sel.innerHTML = '<option value="">-- ทั้งหมด --</option>' + state.srcs.map(s=>`<option>${s}</option>`).join('');
+}
+
+// ===== INIT =====
+loadState();
+</script>
+</body>
+</html>
